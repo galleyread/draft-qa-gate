@@ -1,0 +1,16 @@
+{
+  "globs": ["**/*.md", ".github/**/*.md"],
+  "ignores": [".tmp/**", "node_modules/**"],
+  "config": {
+    // Prose isn't wrapped.
+    "MD013": false,
+    // Examples repeat headings such as "Before" under different parents.
+    "MD024": { "siblings_only": true },
+    // The adapters contain HTML comments that mark where they start and end.
+    "MD033": false,
+    // Bold labels introduce the short checklists in SKILL.md.
+    "MD036": false,
+    // adapters/AGENTS.md is made to be added to an existing file.
+    "MD041": false
+  }
+}

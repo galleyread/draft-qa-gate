@@ -1,150 +1,244 @@
 # Draft QA Gate
 
-A free, open-source skill that makes an AI agent review and fix its own drafts before you see them.
+**Your AI agent reviews and fixes its own drafts before you see them.**
 
-It covers email, outreach, forum replies, social posts, scripts, offers, web pages and app text. It is plain Markdown in the [Agent Skills format](https://agentskills.io/specification), with no code to run and no account to create.
+[![CI](https://github.com/galleyread/draft-qa-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/galleyread/draft-qa-gate/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Published by Galleyread under the [MIT License](LICENSE).
+**Before:** the draft an agent might hand you
 
-## Why use it
+> 🚀 This PR introduces a robust and comprehensive overhaul of our retry logic, significantly improving performance! ✅ Fully tested ✅ No breaking changes
 
-Agents often hand over a first draft along with a list of things you should check. That leaves the editing to you.
+**After:** the same draft, once it has been through the gate
 
-With this skill, the agent is told to do the editing first:
+> A mistyped station ID took 31 seconds to fail because we retried every error. Now we retry only timeouts and 5xx responses.
+>
+> **Please check:** 429 responses used to be retried and now aren't. Should they be?
+>
+> **Testing:** 14 tests pass. I haven't run this against the live service.
 
-- **Fix problems.** You get the corrected draft without a list of its flaws.
-- **Check facts and links.** Each claim needs a source, or it comes out.
-- **Compare a batch.** Ten messages shouldn't share one opener.
-- **Sound like a person.** It includes common AI tells with before-and-after fixes.
-- **Be courteous.** It covers cold outreach, disagreement, disclosure, and communities that restrict AI-written posts.
-- **Get a second opinion.** Drafts that will reach real people get a separate review when your tool supports it.
+The gate looked for support for "fully tested" and "no breaking changes", and didn't find any. This is a shortened version of a fictional [example](examples/pr-description.md) that lists the facts the writer had.
 
-The gate never gives an agent permission to send or publish. That stays with you.
+## Quickstart
 
-## A quick example
+1. Install it for Claude Code. [Other tools](#install) are below.
 
-Before:
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/galleyread/draft-qa-gate/main/install.sh | bash
+   ```
 
-> So sorry to bother you! I was just wondering if you might possibly have had a chance to look at the draft agenda?
+2. Ask for a draft:
 
-After:
+   ```text
+   Write a PR description for this branch. Run draft-qa-gate before you show it to me.
+   ```
 
-> Could you send me your changes to the agenda by Wednesday? I'm printing it Thursday morning.
+3. To make it a habit, add this line to the instruction file your project already uses, usually `CLAUDE.md` or `AGENTS.md`:
 
-In this fictional example, the user's notes included the Wednesday deadline and Thursday printing.
+   ```text
+   Before showing me any draft that I will send or publish, run the draft-qa-gate skill and fix what it finds.
+   ```
 
-Full examples, all fictional:
+It's plain Markdown. Nothing runs in the background, and there's no account to create.
 
-- [Cold outreach email](examples/email.md)
-- [Forum reply](examples/forum-reply.md)
-- [Social post](examples/social-post.md)
+## What it does
+
+- **Fixes problems** and shows you the corrected draft, without a list of its flaws.
+- **Checks facts and links.** A claim needs a source, or it comes out.
+- **Compares a batch**, so ten messages don't share one opener.
+- **Removes AI tells** such as stock openers, inflated words and fake enthusiasm.
+- **Gets a second opinion** on anything that will reach real people, if your tool can start another agent.
+- **Leaves sending and publishing to you.** Passing the gate is not permission to send.
+
+## Examples
+
+| Draft | One thing the gate caught |
+| --- | --- |
+| [Email reply](examples/email.md) | The total was wrong |
+| [Cold outreach](examples/cold-outreach.md) | The compliment could have gone to anyone |
+| [Forum reply](examples/forum-reply.md) | The writer recommended a product they work on without saying so |
+| [Social post](examples/social-post.md) | The announcement left out the news |
+| [Support reply](examples/support-reply.md) | It asked for a full card number |
+| [PR description](examples/pr-description.md) | "No breaking changes" wasn't true |
+| [Release notes](examples/release-notes.md) | A breaking change was buried |
+| [Slack update](examples/slack-update.md) | A guess was written as fact |
+
+All eight are fictional, and were written to show what the rules ask for.
 
 ## Install
 
-First, get a copy of the repository:
+The commands work on macOS, Linux, WSL and Git Bash. Run project commands from the project's root folder.
 
-```bash
-git clone https://github.com/galleyread/draft-qa-gate.git
-```
+| Tool | For all projects | For one project |
+| --- | --- | --- |
+| [Claude Code](#claude-code) | Skill | Skill |
+| [Cursor](#cursor) | Skill | Rule, `AGENTS.md` or skill |
+| [OpenAI Codex](#openai-codex-and-other-agentsmd-agents) | Skill or `AGENTS.md` | Skill or `AGENTS.md` |
+| [Windsurf](#windsurf) | Skill | Skill or `AGENTS.md` |
+| [Anything else](#any-other-tool) | System prompt | System prompt |
 
-Then copy the `skills/draft-qa-gate` folder to the place your tool looks for skills. The commands below are for macOS, Linux or Git Bash. On Windows you can also copy the folder in File Explorer.
+Use the skill where you can. An agent loads it only when it's needed, while `AGENTS.md` is read in every session.
 
 ### Claude Code
 
-For all your projects, run this from the folder that contains your `draft-qa-gate` clone:
+For all your projects, in `~/.claude/skills`:
 
 ```bash
-mkdir -p ~/.claude/skills
-cp -R draft-qa-gate/skills/draft-qa-gate ~/.claude/skills/
+curl -fsSL https://raw.githubusercontent.com/galleyread/draft-qa-gate/main/install.sh | bash
 ```
 
-For one project, run this from the project's root and replace `/path/to` with the location of your clone:
+For one project, in `.claude/skills`:
 
 ```bash
-mkdir -p .claude/skills
-cp -R /path/to/draft-qa-gate/skills/draft-qa-gate .claude/skills/
+curl -fsSL https://raw.githubusercontent.com/galleyread/draft-qa-gate/main/install.sh | bash -s -- --project
 ```
 
-Type `/draft-qa-gate` to run it. If it doesn't appear, run `/reload-skills`.
+Type `/draft-qa-gate` to run it. If it doesn't appear, run `/reload-skills`. ([Claude Code docs](https://code.claude.com/docs/en/skills))
 
-Official docs: [Claude Code skills](https://code.claude.com/docs/en/skills)
+### Cursor
 
-### Cursor (now Grok Build)
+Cursor's documentation now calls it Grok Build. The `.cursor` folders still work.
 
-Cursor has been [renamed Grok Build](https://cursor.com/changelog), and its documentation has moved. The `.cursor/skills` folders still work in the editor's Agents Window.
-
-For all your projects, run this from the folder that contains your `draft-qa-gate` clone:
+**As a project rule.** The agent loads it when a task matches its description:
 
 ```bash
-mkdir -p ~/.cursor/skills
-cp -R draft-qa-gate/skills/draft-qa-gate ~/.cursor/skills/
+mkdir -p .cursor/rules && if [ -e .cursor/rules/draft-qa-gate.mdc ]; then echo 'Cursor rule already exists'; else curl -fsSL https://raw.githubusercontent.com/galleyread/draft-qa-gate/main/adapters/cursor/draft-qa-gate.mdc -o .cursor/rules/draft-qa-gate.mdc || { rm -f .cursor/rules/draft-qa-gate.mdc; false; }; fi
 ```
 
-For one project, run this from the project's root:
+**In `AGENTS.md`.** This adds to the end of the file and keeps what's there:
 
 ```bash
-mkdir -p .cursor/skills
-cp -R /path/to/draft-qa-gate/skills/draft-qa-gate .cursor/skills/
+(f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL https://raw.githubusercontent.com/galleyread/draft-qa-gate/main/adapters/AGENTS.md -o "$f" && if grep -qs 'draft-qa-gate:start' AGENTS.md; then echo 'Already in AGENTS.md'; else { echo; cat "$f"; } >> AGENTS.md; fi)
 ```
 
-Type `/` in the agent chat and choose `draft-qa-gate`. The docs say the Agents Window also loads skills from `.claude/skills`, so you don't need a second copy if you installed it there.
-
-The separate Terminal UI looks in different folders. Use `~/.agents/skills` for all projects or `.grok/skills` for one.
-
-Official docs: [skills in the Agents Window](https://docs.grok.com/build/agents-window/skills)
-
-### Other agents
-
-Many tools that support Agent Skills look in `.agents/skills` in a project or `~/.agents/skills` in your home directory. Check your tool's documentation, then copy the folder there. Run this from the folder that contains your `draft-qa-gate` clone:
+**As a skill**, for all your projects:
 
 ```bash
-mkdir -p ~/.agents/skills
-cp -R draft-qa-gate/skills/draft-qa-gate ~/.agents/skills/
+curl -fsSL https://raw.githubusercontent.com/galleyread/draft-qa-gate/main/install.sh | bash -s -- --dir ~/.agents/skills
 ```
 
-If your tool doesn't support skills, give it [SKILL.md](skills/draft-qa-gate/SKILL.md) and the files in its `references` folder, or paste their contents into its instructions.
+If you already installed it for Claude Code, you can skip this. The docs say `~/.claude/skills` is read too. ([Rules](https://docs.grok.com/build/agents-window/rules) and [skills](https://docs.grok.com/build/agents-window/skills) docs)
 
-Background: [where agents look for skills](https://agentskills.io/client-implementation/adding-skills-support)
+### OpenAI Codex and other AGENTS.md agents
 
-## Use it
+**In a project's `AGENTS.md`.** This adds to the end of the file and keeps what's there:
 
-Ask for it by name:
-
-```text
-Run draft-qa-gate on this reply before you show it to me.
+```bash
+(f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL https://raw.githubusercontent.com/galleyread/draft-qa-gate/main/adapters/AGENTS.md -o "$f" && if grep -qs 'draft-qa-gate:start' AGENTS.md; then echo 'Already in AGENTS.md'; else { echo; cat "$f"; } >> AGENTS.md; fi)
 ```
 
-```text
-Write five outreach emails from these notes. Use draft-qa-gate and compare them side by side.
+For all your Codex projects, change the last part to `>> ~/.codex/AGENTS.md`. The adapter is about 14 KB, and by default Codex stops adding `AGENTS.md` files once they total 32 KiB. If yours are already long, use the skill. ([Codex AGENTS.md docs](https://learn.chatgpt.com/docs/agent-configuration/agents-md))
+
+**As a Codex skill**, for all your projects:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/galleyread/draft-qa-gate/main/install.sh | bash -s -- --dir ~/.agents/skills
 ```
 
-An agent can also load the skill when a task matches its description, but that is the agent's call. To make it a standing rule, add this line to your project's agent instructions, such as `CLAUDE.md` or `AGENTS.md`:
+Type `$draft-qa-gate` to run it. For one project, use `--dir .agents/skills`. ([Codex skills docs](https://learn.chatgpt.com/docs/build-skills))
 
-```text
-Before showing me any draft that I will send or publish, run the draft-qa-gate skill and fix what it finds.
+### Windsurf
+
+Windsurf's documentation has moved to Devin Desktop. It lists `.agents/skills` and `~/.agents/skills` as skill folders, and still reads the older `.windsurf/skills`.
+
+For one project:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/galleyread/draft-qa-gate/main/install.sh | bash -s -- --dir .agents/skills
 ```
+
+For all your projects, use `--dir ~/.agents/skills`. An older version may need `--dir .windsurf/skills`.
+
+Windsurf also reads `AGENTS.md` in the project root, so the [command above](#openai-codex-and-other-agentsmd-agents) works too. ([Skills](https://docs.devin.ai/desktop/cascade/skills) and [rules](https://docs.devin.ai/desktop/cascade/memories) docs)
+
+### Any other tool
+
+Copy [`adapters/system-prompt.md`](adapters/system-prompt.md) into your tool's system prompt or custom instructions. It's a short version, about 1,300 tokens. Paste your own rules below it.
+
+To print it in your terminal:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/galleyread/draft-qa-gate/main/adapters/system-prompt.md
+```
+
+### Update or remove
+
+- **Skill:** run the install command again to update. This replaces any edits inside the skill folder. To remove it, delete the `draft-qa-gate` folder.
+- **Cursor rule:** to update, run `curl -fsSL --output .cursor/rules/draft-qa-gate.mdc https://raw.githubusercontent.com/galleyread/draft-qa-gate/main/adapters/cursor/draft-qa-gate.mdc`. To remove it, delete the file.
+- **`AGENTS.md`:** delete everything from `<!-- draft-qa-gate:start -->` to `<!-- draft-qa-gate:end -->`. To update, run the command again after that. Running it twice without deleting leaves the file as it is.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Draft] --> B[Load your rules]
+    B --> C[Run the checklist]
+    C -->|Problem found| D[Fix it]
+    D --> C
+    C -->|Passes| E{Will it reach<br>real people?}
+    E -->|Yes| F[Independent review]
+    F -->|Fixes needed| D
+    F -->|Passes| G[You see the draft]
+    E -->|No| G
+```
+
+The checklist covers the goal, your rules, facts and links, repetition, tone, privacy, compliance and mechanics. There are extra checks for each of 11 draft types. If a draft still fails after three rounds, the agent asks you the question that would settle it.
+
+Read the whole thing in [`SKILL.md`](skills/draft-qa-gate/SKILL.md). The adapters are generated from it.
 
 ## Add your own rules
 
-Put your preferences in `.draft-qa/rules.md` for one project or `~/.draft-qa/rules.md` for all of them. Start from the [rules template](skills/draft-qa-gate/references/rules-template.md). The file sits outside the skill folder, so updating the skill won't overwrite it.
+Put your preferences in a Markdown file:
 
-## Limits
+- `.draft-qa/rules.md` for one project
+- `~/.draft-qa/rules.md` for all of them
 
-- Results depend on the model and the tools it can use. An agent without web access can't open links.
-- An independent review needs a tool that can start a second agent. Otherwise the agent does a separate self-review and tells you so.
-- A second review may use more time and tokens.
-- The compliance checks are prompts for caution. They are not legal advice.
-- Read important messages yourself before they go out.
+Project rules win if the two disagree. Write rules that can be checked by looking at the draft:
 
-## What's in the repository
+```markdown
+- Sign client emails with my first name only.
+- Never mention client names in public posts.
+- Keep first messages under 120 words.
+```
 
-| Path | Purpose |
-|---|---|
-| [`skills/draft-qa-gate/SKILL.md`](skills/draft-qa-gate/SKILL.md) | The skill |
-| [`references/review-briefs.md`](skills/draft-qa-gate/references/review-briefs.md) | Prompts for reviewers and helpers |
-| [`references/rules-template.md`](skills/draft-qa-gate/references/rules-template.md) | Starting point for your own rules |
-| [`examples/`](examples/) | Three before-and-after drafts |
+To start from the [rules template](skills/draft-qa-gate/references/rules-template.md), download it into your project:
 
-## Contribute
+```bash
+mkdir -p .draft-qa && if [ ! -e .draft-qa/rules.md ]; then curl -fsSL --output .draft-qa/rules.md https://raw.githubusercontent.com/galleyread/draft-qa-gate/main/skills/draft-qa-gate/references/rules-template.md; else echo '.draft-qa/rules.md already exists'; fi
+```
 
-Corrections and new examples are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Replace the sample rules with your own, then delete the introductory paragraph. Your file sits outside the skill folder, so updates don't touch it.
+
+## FAQ
+
+**Will it run on every draft?**
+Agents decide when to load a skill, so not always. Ask for it by name, or add the line from step 3 of the quickstart.
+
+**Can it send or publish anything?**
+It tells the agent that passing the gate isn't permission to send. It's an instruction and can't block a tool, so keep your agent's own approval settings on.
+
+**Does it cost more tokens?**
+Yes. The agent reads the checklist and does another pass, and an independent review adds a second agent. Short replies to people you already work with get a lighter check.
+
+**Does it need internet access?**
+Only to open links and sources. Without it, the agent should remove what it can't support or tell you what it couldn't check.
+
+**Is it a way to hide AI writing?**
+No. It tells the agent to respect disclosure rules and not to write posts for communities that ban AI text.
+
+**Can I read the installer before I run it?**
+Yes. [`install.sh`](install.sh) is one short file. It doesn't use `sudo`, and it won't replace a folder that isn't this skill. To run it from a copy you've read:
+
+```bash
+git clone https://github.com/galleyread/draft-qa-gate.git
+sh draft-qa-gate/install.sh
+```
+
+**Should I still read the draft?**
+Yes. Results depend on the model and the tools it has. The compliance checks are reminders to be careful and aren't legal advice.
+
+## Contributing
+
+Corrections, new rules and examples are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see [SECURITY.md](SECURITY.md).
+
+Published by Galleyread under the [MIT License](LICENSE). Changes are listed in the [changelog](CHANGELOG.md).

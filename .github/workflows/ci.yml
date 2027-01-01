@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Skill, adapters, docs and shell
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: SKILL.md follows the Agent Skills specification
+        run: python3 scripts/validate-skill.py
+      - name: Adapters match SKILL.md
+        run: python3 scripts/build-adapters.py --check
+      - name: Relative links and anchors
+        run: python3 scripts/check-links.py
+      - name: Markdown lint
+        run: npx --yes markdownlint-cli2@0.25.0 # keep in step with scripts/check.py
+      - name: ShellCheck
+        run: shellcheck install.sh # preinstalled on ubuntu-24.04
+
+  tests:
+    name: Tests on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Installer and generator tests
+        run: python3 -B -m unittest discover -s tests -v
+
+  # Reports broken external links without failing the build, because other
+  # sites go down or block automated requests.
+  external-links:
+    name: External links (report only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --no-progress --max-retries 3 --timeout 20 --accept 200..=299,403,429 './**/*.md'
+          fail: false

@@ -38,9 +38,9 @@ Facts available to the writer:
 >
 > Disclosure: I work on Tallyfern, which cleans up CSV files. You don't need it for this, because the import screen does the job.
 
-## What changed
+## What the gate caught
 
-- The answer comes first and works without buying, clicking or messaging anyone.
-- Oskar gets credit for the case where the suggestion works, followed by the specific limit.
-- Priya's affiliation is stated in the post, even though the reply doesn't recommend the product.
-- "Probably" stays because Priya can't see whether the file was saved over.
+- The first draft never answered the question. The reply now works without buying, clicking or messaging anyone.
+- It recommended Tallyfern without saying that Priya works on it, which breaks the forum's rule. The disclosure is now in the post.
+- "Simply wrong" was rude and inaccurate. Oskar gets credit for the case where the format works, followed by its limit.
+- The rewrite is careful about one thing Priya can't see: whether the original file was saved over.

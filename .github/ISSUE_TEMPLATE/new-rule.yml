@@ -1,0 +1,61 @@
+name: New rule
+description: Suggest a check or a writing habit the gate should catch.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A good rule can be checked by looking at the draft. "Be professional" is too vague. "The subject line says what the email is about" works.
+  - type: textarea
+    id: rule
+    attributes:
+      label: The rule
+      description: One or two sentences, written as an instruction to the agent.
+    validations:
+      required: true
+  - type: dropdown
+    id: draft-type
+    attributes:
+      label: Which drafts does it apply to?
+      multiple: true
+      options:
+        - All drafts
+        - Cold outreach and direct messages
+        - Email and replies
+        - Support replies
+        - Forum and community replies
+        - Social posts
+        - Pull request descriptions
+        - Release notes
+        - Team chat updates
+        - Scripts and video
+        - Offers, pricing and business ideas
+        - Websites and app screens
+    validations:
+      required: true
+  - type: textarea
+    id: before
+    attributes:
+      label: Before
+      description: A short draft that breaks the rule. Use fictional people and companies.
+    validations:
+      required: true
+  - type: textarea
+    id: after
+    attributes:
+      label: After
+      description: The same draft, fixed. If it uses a new detail, say where the writer got it.
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why does it matter?
+      description: What goes wrong for the reader or the sender without it? Link a source for any factual or legal claim.
+    validations:
+      required: true
+  - type: textarea
+    id: exceptions
+    attributes:
+      label: When should the gate ignore it?
+      description: Optional. Most writing rules have exceptions.

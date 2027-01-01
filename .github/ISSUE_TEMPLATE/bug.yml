@@ -1,0 +1,62 @@
+name: Bug
+description: The gate missed something, made a draft worse, or didn't install.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Replace real names, addresses and private details with made-up ones before you paste anything.
+  - type: dropdown
+    id: area
+    attributes:
+      label: What went wrong?
+      options:
+        - The gate missed a problem
+        - The gate made a draft worse
+        - Installing or updating
+        - An adapter
+        - The documentation
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Tool and model
+      description: Which agent were you using, and which model?
+      placeholder: Claude Code 2.1 with Claude Opus
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - install.sh
+        - Copied the skill folder
+        - Cursor rule
+        - AGENTS.md
+        - System prompt
+        - Not installed
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Include the request, the facts the agent had, and the draft it showed you. For an install problem, paste the command and its output.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before you submit
+      options:
+        - label: I removed private information.
+          required: true

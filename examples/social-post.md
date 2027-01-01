@@ -32,9 +32,9 @@ Facts available to the writer:
 >
 > We still open at 10 a.m. on Thursdays. Ladders can be reserved on our website, and everything else is first come, first served.
 
-## What changed
+## What the gate caught
 
-- The news and the date moved to the first line. The old version never gave the new hours.
-- The reason now comes from the members' survey, in place of a slogan about community.
-- The ending tells people how to borrow something. The request for emoji comments is gone.
-- Hashtags and emoji were cut because they added no information.
+- **The news was missing.** The first draft never said which day, which hours or when they start.
+- **A slogan stood in for the reason.** The members' survey explains the change better than "community matters".
+- **The reader had nothing useful to do.** How to borrow a tool replaced the request for emoji comments.
+- **Decoration.** Six hashtags and five emoji added no information.
